@@ -7,8 +7,6 @@ import ru.university.voronov.PLJavaN5_2.model.Birthday;
 import ru.university.voronov.PLJavaN5_2.model.Event;
 import ru.university.voronov.PLJavaN5_2.model.Meeting;
 
-//import java.sql.ResultSet;
-//import java.sql.SQLException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.*;
@@ -16,6 +14,7 @@ import java.util.*;
 @Repository
 public class EventRepositoryImpl implements EventRepository {
     private final NamedParameterJdbcTemplate jdbcTemplate;
+    private final String GIFT_DEFAULT = "-";
 
     public EventRepositoryImpl(NamedParameterJdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -23,8 +22,8 @@ public class EventRepositoryImpl implements EventRepository {
 
     private final RowMapper<Event> rowMapper = (rs, rowNum) -> {
         UUID id = rs.getObject("id", UUID.class);
-        Date date = rs.getObject("date", Date.class);
         String title = rs.getString("title");
+        Date date = rs.getObject("date", Date.class);
         String name = rs.getString("name");
         String beginning = rs.getString("beginning");
         String about = rs.getString("about");
@@ -37,7 +36,7 @@ public class EventRepositoryImpl implements EventRepository {
     @Override
     public List<Event> getAll() {
         var sql = """
-                SELECT e.id, e.title, e.date, e.name, e.beginning, e.about
+                SELECT e.id, e.title, e.date, e.name, e.beginning, e.about, e.gift, e.isBirthday
                 FROM event e;
                 """;
 
@@ -46,12 +45,17 @@ public class EventRepositoryImpl implements EventRepository {
 
     @Override
     public Event create(Event event) {
+        boolean isBirthday = event instanceof Birthday;
+        String gift = isBirthday ? ((Birthday) event).getGift() : GIFT_DEFAULT;
         var sql = """
-                INSERT INTO event (...)
-                VALUES (:id::UUID, :title);
+                INSERT INTO event (id, title, date, name, beginning, about, gift, isBirthday)
+                VALUES (:id::UUID, :title, :date::Date, :name, :beginning, :about, :gift, :isBirthday);
                 """;
 
-        var params = Map.of("id", event.getId(), "title", event.getTitle());
+        var params = Map.of("id", event.getId(), "title", event.getTitle(),
+                "date", event.getDate(), "name", event.getName(),
+                "beginning", event.getBeginning(), "about", event.getAbout(),
+                "gift", gift, "isBirthday", isBirthday);
         jdbcTemplate.update(sql, params);
         return event;
     }
@@ -92,4 +96,9 @@ public class EventRepositoryImpl implements EventRepository {
         return jdbcTemplate.query(sql, Map.of("id", id), rowMapper)
                 .stream().findAny();
     }
+
+//    @Override
+//    public Optional<List<Event>> getByDate(Date date) {
+//        return ;
+//    }
 }
