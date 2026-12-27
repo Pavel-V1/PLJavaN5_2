@@ -19,5 +19,11 @@ public interface EventRepository {
 
     Optional<Event> getById(UUID id);
 
-    Optional<List<Event>> getByDate(Date date);
+    List<Event> getByDateDay(Date date);  // За один день.
+
+    List<Event> getByDateMonth(Date date);  // За один месяц.
+
+    List<Event> getByDateYear(Date date);  // За один год.
+
+    List<Event> getByDate(Date date1, Date date2);  // Указывается конкретный период.
 }
