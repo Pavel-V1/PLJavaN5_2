@@ -1,0 +1,95 @@
+package ru.university.voronov.PLJavaN5_2.repository;
+
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
+import ru.university.voronov.PLJavaN5_2.model.Birthday;
+import ru.university.voronov.PLJavaN5_2.model.Event;
+import ru.university.voronov.PLJavaN5_2.model.Meeting;
+
+//import java.sql.ResultSet;
+//import java.sql.SQLException;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.*;
+
+@Repository
+public class EventRepositoryImpl implements EventRepository {
+    private final NamedParameterJdbcTemplate jdbcTemplate;
+
+    public EventRepositoryImpl(NamedParameterJdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    private final RowMapper<Event> rowMapper = (rs, rowNum) -> {
+        UUID id = rs.getObject("id", UUID.class);
+        Date date = rs.getObject("date", Date.class);
+        String title = rs.getString("title");
+        String name = rs.getString("name");
+        String beginning = rs.getString("beginning");
+        String about = rs.getString("about");
+
+        return rs.getBoolean("isBirthday")
+                ? new Birthday(id, title, date, name, beginning, about, rs.getString("gift"))
+                : new Meeting(id, title, date, name, beginning, about);
+    };
+
+    @Override
+    public List<Event> getAll() {
+        var sql = """
+                SELECT e.id, e.title, e.date, e.name, e.beginning, e.about
+                FROM event e;
+                """;
+
+        return jdbcTemplate.query(sql, rowMapper);
+    }
+
+    @Override
+    public Event create(Event event) {
+        var sql = """
+                INSERT INTO event (...)
+                VALUES (:id::UUID, :title);
+                """;
+
+        var params = Map.of("id", event.getId(), "title", event.getTitle());
+        jdbcTemplate.update(sql, params);
+        return event;
+    }
+
+    @Override
+    public Event update(Event event) {
+        var sql = """
+                UPDATE event
+                SET title = :title
+                WHERE id = :id::UUID
+                """;
+
+        var params = Map.of("id", event.getId(), "title", event.getTitle());
+        jdbcTemplate.update(sql, params);
+        return event;
+    }
+
+    @Override
+    public boolean delete(UUID id) {
+        var sql = """
+                DELETE FROM event
+                WHERE id = :id::UUID
+                """;
+
+        var rows = jdbcTemplate.update(sql, Map.of("id", id));
+        return rows > 0;
+    }
+
+    @Override
+    public Optional<Event> getById(UUID id) {
+        var sql = """
+                SELECT e.id, e.title
+                FROM event e
+                WHERE e.id = :id::UUID
+                """;
+
+
+        return jdbcTemplate.query(sql, Map.of("id", id), rowMapper)
+                .stream().findAny();
+    }
+}
