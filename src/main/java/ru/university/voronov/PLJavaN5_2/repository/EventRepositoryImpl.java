@@ -7,9 +7,8 @@ import ru.university.voronov.PLJavaN5_2.model.Birthday;
 import ru.university.voronov.PLJavaN5_2.model.Event;
 import ru.university.voronov.PLJavaN5_2.model.Meeting;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
@@ -25,7 +24,7 @@ public class EventRepositoryImpl implements EventRepository {
     private final RowMapper<Event> rowMapper = (rs, rowNum) -> {
         UUID id = rs.getObject("id", UUID.class);
         String title = rs.getString("title");
-        Date date = rs.getObject("date", Date.class);
+        LocalDateTime date = rs.getObject("date", LocalDateTime.class);
         String name = rs.getString("name");
         String beginning = rs.getString("beginning");
         String about = rs.getString("about");
@@ -47,11 +46,11 @@ public class EventRepositoryImpl implements EventRepository {
 
     @Override
     public Event create(Event event) {
-        boolean isBirthday = event instanceof Birthday birthday;
+        boolean isBirthday = event instanceof Birthday;
         String gift = isBirthday ? ((Birthday) event).getGift() : GIFT_DEFAULT;
         var sql = """
                 INSERT INTO event (id, title, date, name, beginning, about, gift, isBirthday)
-                VALUES (:id::UUID, :title, :date::Date, :name, :beginning, :about, :gift, :isBirthday);
+                VALUES (:id::UUID, :title, :date::LocalDateTime, :name, :beginning, :about, :gift, :isBirthday);
                 """;
 
         var params = Map.of("id", event.getId(), "title", event.getTitle(),
@@ -67,7 +66,7 @@ public class EventRepositoryImpl implements EventRepository {
         String gift = event instanceof Birthday birthday ? birthday.getGift() : GIFT_DEFAULT;
         var sql = """
                 UPDATE event
-                SET title = :title, date = :date::Date, name = :name, beginning = :beginning, about = :about, gift = :gift
+                SET title = :title, date = :date::LocalDateTime, name = :name, beginning = :beginning, about = :about, gift = :gift
                 WHERE id = :id::UUID;
                 """;
 
@@ -104,34 +103,40 @@ public class EventRepositoryImpl implements EventRepository {
     }
 
     @Override
-    public List<Event> getByDateDay(Date date) {
-        ZoneId zone = ZoneId.of("Europe/Moscow");
-        LocalDate localDate = date.toInstant().atZone(zone).toLocalDate();
-        Date date1 = Date.from(localDate.atStartOfDay(zone).toInstant());
-        Date date2 = Date.from(localDate.atTime(LocalTime.MAX).atZone(zone).toInstant());
+    public List<Event> getByDateDay(LocalDateTime date) {
+        LocalDateTime date1 = date.toLocalDate().atStartOfDay();
+        LocalDateTime date2 = date.toLocalDate().atTime(LocalTime.MAX);
         return getByDate(date1, date2);
     }
 
     @Override
-    public List<Event> getByDateMonth(Date date) {
-        ZoneId zone = ZoneId.of("Europe/Moscow");
-        LocalDate localDate = date.toInstant().atZone(zone).toLocalDate();
-        Date date1 = Date.from(localDate.with(TemporalAdjusters.firstDayOfMonth()).atStartOfDay(zone).toInstant());
-        Date date2 = Date.from(localDate.with(TemporalAdjusters.lastDayOfMonth()).atTime(LocalTime.MAX).atZone(zone).toInstant());
+    public List<Event> getByDateMonth(LocalDateTime date) {
+        LocalDateTime date1 = date.toLocalDate().with(TemporalAdjusters.firstDayOfMonth()).atStartOfDay();
+        LocalDateTime date2 = date.toLocalDate().with(TemporalAdjusters.lastDayOfMonth()).atTime(LocalTime.MAX);
         return getByDate(date1, date2);
     }
 
     @Override
-    public List<Event> getByDateYear(Date date) {
-        ZoneId zone = ZoneId.of("Europe/Moscow");
-        LocalDate localDate = date.toInstant().atZone(zone).toLocalDate();
-        Date date1 = Date.from(localDate.with(TemporalAdjusters.firstDayOfYear()).atStartOfDay(zone).toInstant());
-        Date date2 = Date.from(localDate.with(TemporalAdjusters.lastDayOfYear()).atTime(LocalTime.MAX).atZone(zone).toInstant());
+    public List<Event> getByDateYear(LocalDateTime date) {
+        LocalDateTime date1 = date.toLocalDate().with(TemporalAdjusters.firstDayOfYear()).atStartOfDay();
+        LocalDateTime date2 = date.toLocalDate().with(TemporalAdjusters.lastDayOfYear()).atTime(LocalTime.MAX);
         return getByDate(date1, date2);
     }
 
     @Override
-    public List<Event> getByDate(Date date1, Date date2) {
+    public List<Event> getByDate(LocalDateTime date1, LocalDateTime date2) {
+        if (date1 == null) {
+            date1 = LocalDateTime.MIN;
+        }
+        if (date2 == null) {
+            date2 = LocalDateTime.MAX;
+        }
+        if (date1.isAfter(date2)) {
+            LocalDateTime ldt = date1;
+            date1 = date2;
+            date2 = ldt;
+        }
+
         var sql = """
                 SELECT e.id, e.title, e.date, e.name, e.beginning, e.about, e.gift, e.isBirthday
                 FROM event e

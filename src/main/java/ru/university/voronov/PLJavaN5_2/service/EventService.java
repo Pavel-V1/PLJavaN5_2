@@ -9,7 +9,7 @@ import ru.university.voronov.PLJavaN5_2.model.Event;
 import ru.university.voronov.PLJavaN5_2.model.Meeting;
 import ru.university.voronov.PLJavaN5_2.repository.EventRepository;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,7 +25,7 @@ public class EventService {
     public Event create(CreateEventRequest request) {
         UUID id = UUID.randomUUID();
         String title = request.getTitle();
-        Date date = request.getDate();
+        LocalDateTime date = request.getDate();
         String name = request.getName();
         String beginning = request.getBeginning();
         String about = request.getAbout();
@@ -50,7 +50,13 @@ public class EventService {
                     event.setName(request.getName());
                     event.setBeginning(request.getBeginning());
                     event.setAbout(request.getAbout());
-                    if (event instanceof Birthday birthday) birthday.setGift(request.getGift());
+                    if (event instanceof Birthday birthday) {
+                        String gift = request.getGift();
+                        if (gift.isBlank()) {
+                            throw new GiftException();
+                        }
+                        birthday.setGift(gift);
+                    }
                     return eventRepository.update(event);
                 })
                 .orElseThrow(() -> new EventNotFoundException(id));
@@ -66,19 +72,19 @@ public class EventService {
         return eventRepository.getById(id);
     }
 
-    public List<Event> getByDateDay(Date date) {
+    public List<Event> getByDateDay(LocalDateTime date) {
         return eventRepository.getByDateDay(date);
     }
 
-    public List<Event> getByDateMonth(Date date) {
+    public List<Event> getByDateMonth(LocalDateTime date) {
         return eventRepository.getByDateMonth(date);
     }
 
-    public List<Event> getByDateYear(Date date) {
+    public List<Event> getByDateYear(LocalDateTime date) {
         return eventRepository.getByDateYear(date);
     }
 
-    public List<Event> getByDate(Date date1, Date date2) {
+    public List<Event> getByDate(LocalDateTime date1, LocalDateTime date2) {
         return eventRepository.getByDate(date1, date2);
     }
 
@@ -110,8 +116,6 @@ public class EventService {
             throw new DateException();
         } else if (request.getName().isBlank()) {
             throw new NameException();
-        } else if (request.isBirthday() && request.getGift().isBlank()) {
-            throw new GiftException();
         } else if (request.getBeginning().isBlank()) {
             request.setBeginning(request.getDate().toString());
         }

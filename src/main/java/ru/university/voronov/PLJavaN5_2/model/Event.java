@@ -1,12 +1,12 @@
 package ru.university.voronov.PLJavaN5_2.model;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 public abstract class Event {
     private UUID id;
     private String title;
-    private Date date;
+    private LocalDateTime date;
     private String name;
     private String beginning;
     private String about;
@@ -27,11 +27,11 @@ public abstract class Event {
         this.title = title;
     }
 
-    public Date getDate() {
+    public LocalDateTime getDate() {
         return date;
     }
 
-    public void setDate(Date date) {
+    public void setDate(LocalDateTime date) {
         this.date = date;
     }
 

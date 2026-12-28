@@ -1,15 +1,14 @@
 package ru.university.voronov.PLJavaN5_2.api;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 public class UpdateEventRequest {
     private String title;
-    private Date date;
+    private LocalDateTime date;
     private String name;
     private String beginning;
     private String about;
     private String gift;
-    private boolean isBirthday;
 
     public String getTitle() {
         return title;
@@ -19,11 +18,11 @@ public class UpdateEventRequest {
         this.title = title;
     }
 
-    public Date getDate() {
+    public LocalDateTime getDate() {
         return date;
     }
 
-    public void setDate(Date date) {
+    public void setDate(LocalDateTime date) {
         this.date = date;
     }
 
@@ -57,13 +56,5 @@ public class UpdateEventRequest {
 
     public void setGift(String gift) {
         this.gift = gift;
-    }
-
-    public boolean isBirthday() {
-        return isBirthday;
-    }
-
-    public void setBirthday(boolean birthday) {
-        isBirthday = birthday;
     }
 }

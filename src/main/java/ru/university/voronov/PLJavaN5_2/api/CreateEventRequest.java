@@ -1,10 +1,10 @@
 package ru.university.voronov.PLJavaN5_2.api;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 public class CreateEventRequest {
     private String title;
-    private Date date;
+    private LocalDateTime date;
     private String name;
     private String beginning;
     private String about;
@@ -19,11 +19,11 @@ public class CreateEventRequest {
         this.title = title;
     }
 
-    public Date getDate() {
+    public LocalDateTime getDate() {
         return date;
     }
 
-    public void setDate(Date date) {
+    public void setDate(LocalDateTime date) {
         this.date = date;
     }
 

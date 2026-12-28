@@ -1,12 +1,12 @@
 package ru.university.voronov.PLJavaN5_2.model;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class Birthday extends Event {
     private String gift;
 
-    public Birthday(UUID id, String title, Date date, String name, String beginning, String about, String gift) {
+    public Birthday(UUID id, String title, LocalDateTime date, String name, String beginning, String about, String gift) {
         this.setId(id);
         this.setTitle(title);
         this.setDate(date);
