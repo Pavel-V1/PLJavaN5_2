@@ -50,24 +50,36 @@ public class EventController {
 
     @GetMapping("/date")
     public List<Event> getByDate(
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime year,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime month,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime day
-            ) {
-        if (from != null && to != null) {
-            return eventService.getByDate(from, to);
-        }
-        if (day != null) {
-            return eventService.getByDateDay(day);
-        }
-        if (month != null) {
-            return eventService.getByDateMonth(month);
-        }
-        if (year != null) {
-            return eventService.getByDateYear(year);
-        }
-        return eventService.getAll();
+            @RequestParam() @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam() @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to
+    ) {
+        return eventService.getByDate(from, to);
+    }
+
+    @GetMapping("/date")
+    public List<Event> getByDate(
+            @RequestParam() @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Integer year
+    ) {
+        return eventService.getByDateYear(LocalDateTime.of(year, 1, 1, 0, 0, 0, 0));
+    }
+
+    @GetMapping("/date")
+    public List<Event> getByDate(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Integer year,
+            @RequestParam() @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Integer month
+    ) {
+        if (year == null) year = LocalDateTime.now().getYear();
+        return eventService.getByDateMonth(LocalDateTime.of(year, month, 1, 0, 0, 0, 0));
+    }
+
+    @GetMapping("/date")
+    public List<Event> getByDate(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Integer year,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Integer month,
+            @RequestParam() @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Integer day
+    ) {
+        if (year == null) year = LocalDateTime.now().getYear();
+        if (month == null) month = LocalDateTime.now().getMonthValue();
+        return eventService.getByDateDay(LocalDateTime.of(year, month, day, 0, 0, 0, 0));
     }
 }
